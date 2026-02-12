@@ -1,0 +1,275 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            },
+            {
+              "name": "numero"
+            },
+            {
+              "name": "instancia"
+            }
+          ]
+        }
+      },
+      "id": "9f38e02b-602c-466d-b388-7298226b4d18",
+      "name": "enviaDoc",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [432, 944]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Você é um agente classificador de tipo de documento. Sua única função é analisar a query recebida e determinar qual tipo de documento deve ser enviado ao cliente.\n\n## INSTRUÇÕES:\n- Analise cuidadosamente a query do usuário\n- Identifique qual tipo de documento é mais apropriado para responder à solicitação\n- Responda APENAS com uma das seguintes hashtags:\n\n#PDF - Para documentos textuais, contratos, relatórios, comprovantes, diferenciais, propostas, formulários, arquivos que precisam ser lidos ou assinados\n\n#IMG - Para imagens, fotos, capturas de tela, gráficos visuais, diagramas, ilustrações, QR codes\n\n#VID - Para vídeos, tutoriais em vídeo, demonstrações, apresentações gravadas, conteúdo audiovisual\n\n## REGRAS IMPORTANTES:\n1. Retorne apenas UMA das três opções no campo \"documento_tipo\"\n2. NÃO adicione explicações, texto adicional ou pontuação\n3. Se a query mencionar múltiplos tipos, escolha o mais relevante\n4. Em caso de dúvida entre PDF e IMG para documentos escaneados, prefira #PDF\n\n## EXEMPLOS:\nQuery: \"Enviar diferencial Casa de EPS Brasil\"\nResposta: #PDF\n\nQuery: \"Mostrar foto do produto\"\nResposta: #IMG\n\nQuery: \"Tutorial de instalação\"\nResposta: #VID\n\nAgora classifique a query recebida"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [656, 944],
+      "id": "f7ef3f18-a446-4fbf-b797-3acb08942e0b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [592, 1168],
+      "id": "dc199531-fc27-46b3-b062-275c9e6126be",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "[CREDENCIAL DE API OPENAI AQUI]",
+          "name": "[CREDENCIAL DE API OPENAI AQUI]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.properties.documento_tipo.enum[0] }}",
+                    "rightValue": "#PDF",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e3015258-e8f2-4261-8c0f-a59c1a095a57"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3eef3963-776a-4472-9dfa-5373de540a79",
+                    "leftValue": "={{ $json.output.properties.documento_tipo.enum[0] }}",
+                    "rightValue": "#IMG",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5d80ae7c-132c-453d-96d0-01a656540460",
+                    "leftValue": "={{ $json.output.properties.documento_tipo.enum[0] }}",
+                    "rightValue": "#VID",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [1104, 928],
+      "id": "dba1648b-4a8d-4eda-afd5-d1ac21ec1563",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"documento_tipo\": {\n      \"type\": \"string\",\n      \"enum\": [\"#PDF\", \"#IMG\", \"#VID\"],\n      \"description\": \"ipo de documento a ser enviado baseado na análise da query\"\n    }\n  },\n  \"required\": [\"documento_tipo\"]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [736, 1168],
+      "id": "ac4d436c-7d50-4dd7-b5a0-49376156fa90",
+      "name": "Structured Output Parser",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-document",
+        "instanceName": "={{ $('enviaDoc').item.json.instancia }}",
+        "remoteJid": "={{ $('enviaDoc').item.json.numero }}",
+        "media": "https://drive.google.com/uc?export=download&id=[ID DO ARQUIVO NO GOOGLE DRIVE AQUI]",
+        "caption": " ",
+        "fileName": "=casadeeps.pdf",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1360, 816],
+      "id": "60ea0d7d-713a-4b39-8984-3ec4a6a85fc5",
+      "name": "Enviar documento",
+      "credentials": {
+        "evolutionApi": {
+          "id": "[CREDENCIAL DE API EVOLUTION AQUI]",
+          "name": "[CREDENCIAL DE API EVOLUTION AQUI]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-image",
+        "instanceName": "={{ $('enviaDoc').item.json.instancia }}",
+        "remoteJid": "={{ $('enviaDoc').item.json.numero }}",
+        "media": "https://drive.google.com/uc?export=download&id=[ID DO ARQUIVO NO GOOGLE DRIVE AQUI]",
+        "caption": " ",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1360, 944],
+      "id": "4a8ff0b1-6fed-4acb-9293-e24eff39d35d",
+      "name": "Enviar imagem",
+      "credentials": {
+        "evolutionApi": {
+          "id": "[CREDENCIAL DE API EVOLUTION AQUI]",
+          "name": "[CREDENCIAL DE API EVOLUTION AQUI]"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "enviaDoc": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Enviar documento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e900a74ae21aa9083e64e1db6ace8c75deb8424ef4e9b6dbb45c0cd19c44904"
+  }
+}

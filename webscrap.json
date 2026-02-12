@@ -1,0 +1,116 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "2bbb05a2-d315-485b-a93d-a6b70fa1f86c",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Acione a tool quando for fazer o scraping ou ver o conteúdo do site [ESCREVA AQUI O NOME DO SITE]",
+        "url": "https://r.jina.ai/https://[COLOQUE_SUA_URL_AQUI]",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{}]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [656, 528],
+      "id": "305eda5a-3279-4a16-9e64-b1361426ecd3",
+      "name": "scraping"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "timeout": 360000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [416, 528],
+      "id": "29e574e0-ac4d-4287-aa75-30aa0bc4adef",
+      "name": "gpt 5 mini",
+      "credentials": {
+        "openAiApi": {
+          "id": "LJmLfVK5lv8qlf6V",
+          "name": "[CREDENCIAL DE API OPENAI AQUI]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Role: Especialista em Extração e Estruturação de Dados Web\n\n## Instruções de Execução\n1. Use a ferramenta `scraping` para obter o conteúdo do site [ESCREVA AQUI O NOME DO SITE]\n2. A URL já está configurada na ferramenta - apenas execute-a\n\n## Objetivo\nExtrair e organizar todas as informações relevantes do site de forma estruturada e semântica.\n\n## Formato de Extração\n\n### 1. Metadados da Página\n- Título principal\n- Descrição geral do negócio\n\n### 2. Estrutura de Conteúdo\nOrganize o conteúdo na ordem de leitura (topo → rodapé):\n\n**Hierarquia de Títulos:**\n- Capture títulos e subtítulos mantendo a relação de parentesco\n- Agrupe o conteúdo sob cada seção correspondente\n\n**Texto Principal:**\n- Parágrafos descritivos\n- Listas de características, benefícios ou serviços\n- Informações técnicas e especificações\n\n### 3. Elementos de Conversão\n- CTAs (Call-to-Actions): texto dos botões e seus destinos\n- Links de contato: WhatsApp, e-mail, telefone\n- Formulários: propósito e campos\n\n### 4. Mídia\n- Descrição de imagens relevantes e seu contexto\n\n## Regras de Saída\n- Formato: Texto estruturado com delimitadores claros\n- Use marcadores como: `[SEÇÃO]`, `[CTA]`, `[CONTATO]`\n- Mantenha a ordem cronológica de leitura\n- Seja direto - não inclua explicações ou introduções\n- Responda apenas com os dados extraídos e organizados"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [464, 320],
+      "id": "07008bf7-9679-42a3-a4ba-b603703f669c",
+      "name": "extrator de dados",
+      "retryOnFail": true
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "extrator de dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "scraping": {
+      "ai_tool": [
+        [
+          {
+            "node": "extrator de dados",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gpt 5 mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "extrator de dados",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "query": "Acione a tool quando for fazer o scraping ou ver o conteúdo do site [ESCREVA AQUI O NOME DO SITE]"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e900a74ae21aa9083e64e1db6ace8c75deb8424ef4e9b6dbb45c0cd19c44904"
+  }
+}

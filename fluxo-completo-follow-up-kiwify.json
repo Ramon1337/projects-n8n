@@ -1,0 +1,2377 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kiwify",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-976, 816],
+      "id": "4b8533ab-2d12-488b-a3e7-d6dc6583465d",
+      "name": "Webhook",
+      "webhookId": "SEU_WEBHOOK_ID_1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [-192, 832],
+      "id": "47c003c6-e391-4aa5-96f4-5d2da0af64a4",
+      "name": "Wait",
+      "webhookId": "SEU_WEBHOOK_ID_2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Edit Fields').item.json.body.webhook_event_type }}",
+                    "rightValue": "pix_created",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pix Gerado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8d87bbed-bf5e-4c2e-b290-29109727cd33",
+                    "leftValue": "={{ $('Edit Fields').item.json.body.webhook_event_type }}",
+                    "rightValue": "order_approved",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Compra Aprovada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "03980dfe-7d0d-4573-8c7c-52f76fd1edd3",
+                    "leftValue": "={{ $('Edit Fields').item.json.body.status }}",
+                    "rightValue": "abandoned",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Carrinho Abandonado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7bf20745-bdca-4ea2-9776-c17f2226dcf5",
+                    "leftValue": "={{ $('Edit Fields').item.json.body.webhook_event_type }}",
+                    "rightValue": "order_rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Compra Recusada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "606183f0-4851-449c-a28a-11d9c5e081c4",
+                    "leftValue": "={{ $('Edit Fields').item.json.body.webhook_event_type }}",
+                    "rightValue": "order_refunded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reembolso"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [-16, 784],
+      "id": "21d32376-f5e0-4fcb-93bb-f1c790759223",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Kiwify",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Pix Gerado",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ $('Edit Fields').item.json.body.Customer.first_name }}",
+            "Telefone": "={{ $('Edit Fields').item.json.body.Customer.mobile }}",
+            "E-mail": "={{ $('Edit Fields').item.json.body.Customer.email }}",
+            "Produto": "={{ $('Edit Fields').item.json.body.Product.product_name }}",
+            "Valor": "={{ `R$ ${(parseInt($('Edit Fields').item.json.body.Commissions.product_base_price) / 1).toFixed(2).replace('.', ',')}` }}",
+            "Data": "={{ $now.format('dd/MM/yyyy') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Produto",
+              "displayName": "Produto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [752, 0],
+      "id": "dc30078c-8488-4973-94e2-a69e8e4b9a5a",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtenha o valor do campo\nconst productBasePrice = $('Webhook').first().json.body.Commissions.product_base_price;\n\n// Certifique-se de que o valor é numérico\nif (!isNaN(productBasePrice)) {\n    // Converte para número e formata com duas casas decimais\n    const formattedPrice = `R$ ${parseFloat(productBasePrice).toFixed(2).replace('.', ',')}`;\n    \n    // Retorna o valor formatado\n    return {\n        formattedPrice\n    };\n} else {\n    // Retorna erro caso o valor não seja numérico\n    throw new Error(\"O valor fornecido não é um número válido.\");\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [592, 0],
+      "id": "c0b32001-0b16-465a-b0d4-01c6e3b0910c",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [928, 0],
+      "id": "1f7547f6-604c-4408-ae2c-6b32c18070f3",
+      "name": "Wait1",
+      "webhookId": "SEU_WEBHOOK_ID_3"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}",
+        "messageText": "={{ \n(() => {\n  const date = new Date();\n  // converte o horário UTC para o horário de Brasília (-3h)\n  const brasiliaHour = (date.getUTCHours() + 21) % 24;\n\n  const saudacao =\n    brasiliaHour < 12 ? 'Bom dia' :\n    brasiliaHour < 18 ? 'Boa tarde' :\n    'Boa noite';\n\n  return `${saudacao}`;\n})()\n}}, {{ $json.Nome }}, tudo bem? ✨\n\nVi aqui que você acabou de gerar um Pix para o *{{ $('Edit Fields').item.json.body.Product.product_name }}* Caso precise de ajuda pode me falar.\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1088, 0],
+      "id": "f7ee2fca-6a9d-4c65-8f6d-bef37b35f45c",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ ERRO\n\nPix Criado na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.   \nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\nWhatsapp: *{{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n> Entre em contato com o cliente ⚠️.",
+        "options_message": {
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1392, 96],
+      "id": "6ef63957-2f2b-4f91-9d29-a71c51ee229a",
+      "name": "Evolution API1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ Informativo:\n\nPix criado na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.\n\nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\n\nWhatsapp: *{{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\n\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n🟢 Mensagem enviada para a cliente! 🟢",
+        "options_message": {
+          "delay": 2500,
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1392, -64],
+      "id": "0c4d3157-2f6e-4ea4-959f-de080c5e4e40",
+      "name": "Evolution API7",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.body.Customer.mobile }}",
+        "messageText": "=Bem vinda ao Club! {{ $('Edit Fields').item.json.body.Customer.first_name }} 🧠✨\n\nUhuul! Sua compra do *{{ $('Edit Fields').item.json.body.Product.product_name }}* foi aprovada! 🎉 Agora você é oficialmente uma Cria da AIE, como Criadora da sua realidade, você vai acessar agora uma versão ainda mais poderosa de você!\n\nSeu acesso chegará no email cadastrado no ato da compra *{{ $('Edit Fields').item.json.body.Customer.email }}* para você conseguir acessar nossa área de membros e iniciar os estudos. \n\nQue orgulho de você por ter tomado essa decisão. Isso aqui pode mudar tudo. E não, você não tá sozinha agora faz parte de um time que escolheu treinar a mente pra viver no alto nível emocional.🏆\n\nEsse é o novo luxo, que ninguém tira de você.\n\n📌 Aqui você vai aprender a:\n\t•\tFortalecer sua mente\n\t•\tDominar suas emoções\n\t•\tCriar a realidade que quer viver\n\nE o melhor: você vai sentir que pode. Vai perceber que aquilo que parecia impossível só precisava de treino, consistência e visão.\n\nQuando bater dúvida, lembra:\nCrescer dá medo.\nMas ficar parada também.\nE agora você tem um espaço seguro pra evoluir, se abrir e construir a vida que você sonha.\n\n✨ A AIE foi feita pra ser seguida passo a passo.\nCada passo prepara o próximo.\nCada módulo é um portal que expande sua mente e te leva pra um novo nível de consciência.\n\nAqui é treino todo dia. \nPorque quem treina, vence. 🏆✨",
+        "options_message": {
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1072, 400],
+      "id": "e4fe5fd6-8446-4833-b5c4-308d5efc0f53",
+      "name": "Evolution API5",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtenha o valor do campo\nconst productBasePrice = $('Webhook').first().json.body.Commissions.product_base_price;\n\n// Certifique-se de que o valor é numérico\nif (!isNaN(productBasePrice)) {\n    // Converte para número e formata com duas casas decimais\n    const formattedPrice = `R$ ${parseFloat(productBasePrice).toFixed(2).replace('.', ',')}`;\n    \n    // Retorna o valor formatado\n    return {\n        formattedPrice\n    };\n} else {\n    // Retorna erro caso o valor não seja numérico\n    throw new Error(\"O valor fornecido não é um número válido.\");\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [592, 400],
+      "id": "3001d8b4-05f9-4e83-8c3b-2efca98440d5",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Kiwify",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1294628320,
+          "mode": "list",
+          "cachedResultName": "Compra Aprovada",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit#gid=1294628320"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data da Compra": "={{(() => {\n  const approvedDate = new Date($('Webhook').item.json.body.approved_date);\n  const day = String(approvedDate.getDate()).padStart(2, '0');\n  const month = String(approvedDate.getMonth() + 1).padStart(2, '0'); // Os meses começam do 0\n  const year = approvedDate.getFullYear();\n  return `${day}/${month}/${year}`;\n})()}}",
+            "Data do Envio": "={{(() => {\n  const approvedDate = new Date($('Webhook').item.json.body.approved_date);\n  approvedDate.setDate(approvedDate.getDate() + 3); // Adiciona 3 dias\n  const day = String(approvedDate.getDate()).padStart(2, '0');\n  const month = String(approvedDate.getMonth() + 1).padStart(2, '0'); // Os meses começam do 0\n  const year = approvedDate.getFullYear();\n  return `${day}/${month}/${year}`;\n})()}}",
+            "Nome": "={{ $('Edit Fields').item.json.body.Customer.first_name }}",
+            "Telefone": "={{ $('Edit Fields').item.json.body.Customer.mobile }}",
+            "E-mail": "={{ $('Edit Fields').item.json.body.Product.product_name }}",
+            "Produto": "={{ $('Edit Fields').item.json.body.Product.product_name }}",
+            "Valor": "={{ `R$ ${(parseInt($('Edit Fields').item.json.body.Commissions.product_base_price) / 1).toFixed(2).replace('.', ',')}` }}",
+            "Comissão Kiwify": "={{ `R$ ${(parseInt($('Edit Fields').item.json.body.Commissions.kiwify_fee) / 1).toFixed(2).replace('.', ',')}` }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data da Compra",
+              "displayName": "Data da Compra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data do Envio",
+              "displayName": "Data do Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Produto",
+              "displayName": "Produto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Comissão Kiwify",
+              "displayName": "Comissão Kiwify",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [752, 400],
+      "id": "28f678ee-26a8-4cdf-b691-1f18991918ef",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 50
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [912, 400],
+      "id": "cdad7981-c318-4739-ab77-50ca7bff7601",
+      "name": "Wait2",
+      "webhookId": "SEU_WEBHOOK_ID_4"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ ERRO\n\n*Compra Aprovada* na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.   \nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\nWhatsapp: *{{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n> Entre em contato com o cliente ⚠️.",
+        "options_message": {
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1296, 480],
+      "id": "052d9d38-fdc7-4371-944d-139429297c44",
+      "name": "Evolution API6",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ Informativo:\n\nCompra Efetuada na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.\n\nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\n\nWhatsapp: *{{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\n\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n🟢 Mensagem enviada para a cliente! 🟢",
+        "options_message": {
+          "delay": 2500,
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1296, 320],
+      "id": "1e1109bd-7d88-4306-add9-6b81d5968fee",
+      "name": "Evolution API8",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.body.phone }}",
+        "messageText": "={{ \n(() => {\n  const date = new Date();\n  // Corrige o fuso horário considerando o UTC do servidor e converte para o horário de Brasília\n  const brasiliaHour = (date.getUTCHours() + 21) % 24; // UTC -3 é o mesmo que +21 mod 24\n\n  const saudacao =\n    brasiliaHour < 12 ? 'Bom dia' :\n    brasiliaHour < 18 ? 'Boa tarde' :\n    'Boa noite';\n\n  return `${saudacao} ${$('Edit Fields').item.json.body.name}`;\n})()\n}}, tudo bem? Aqui é a VitórIA - assistente virtual do time AIE ✨\n\nNotei que você demonstrou interesse no {{ $('Edit Fields').item.json.body.product_name }} da nossa academia de inteligência emocional, mas não finalizou a inscrição.\n\nFicou com alguma dúvida sobre o conteúdo, investimento ou metodologia? Estou aqui para te ajudar! 🧠✨\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1184, 800],
+      "id": "23a735f1-2174-4e56-9f46-4b28a67b15ce",
+      "name": "Evolution API9",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtenha o valor do campo\nconst productBasePrice = $('Edit Fields').first().json.body.Commissions.product_base_price;\n\n// Certifique-se de que o valor é numérico\nif (!isNaN(productBasePrice)) {\n    // Converte para número e formata com duas casas decimais\n    const formattedPrice = `R$ ${parseFloat(productBasePrice).toFixed(2).replace('.', ',')}`;\n    \n    // Retorna o valor formatado\n    return {\n        formattedPrice\n    };\n} else {\n    // Retorna erro caso o valor não seja numérico\n    throw new Error(\"O valor fornecido não é um número válido.\");\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [592, 800],
+      "id": "e54e0387-dbd9-4a8a-b176-38acac0ab065",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Kiwify",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 476576503,
+          "mode": "list",
+          "cachedResultName": "Carrinho Abandonado",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit#gid=476576503"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ $now.format('dd/MM/yyyy') }}",
+            "Nome": "={{ $('Edit Fields').item.json.body.name }}",
+            "E-mail": "={{ $('Edit Fields').item.json.body.email }}",
+            "Telefone": "={{ $('Edit Fields').item.json.body.phone }}",
+            "Produto": "={{ $('Edit Fields').item.json.body.product_name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Produto",
+              "displayName": "Produto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [736, 800],
+      "id": "36cf5fb8-31cc-4322-9226-f5f2346c1d15",
+      "name": "Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ ERRO \n\n*Carrinho Abandonado* na Kiwify do produto: *{{ $('Edit Fields').item.json.body.product_name }}*.   \nComprador: *{{ $('Edit Fields').item.json.body.name }}*\nWhatsapp: *{{ `${$('Edit Fields').item.json.body.phone.replace(/[() -]/g, '')}` }}*\nE-mail: *{{ $('Edit Fields').item.json.body.email }}*\n\n> Entre em contato com o cliente ⚠️.",
+        "options_message": {
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1376, 880],
+      "id": "b2fe81a5-b953-416a-935f-4d02d7ff6e37",
+      "name": "Evolution API10",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ Informativo:\n\nCarrinho Abandonado na Kiwify do produto: *{{ $('Edit Fields').item.json.body.product_name }}*.\n\nComprador: *{{ $('Edit Fields').item.json.body.name }}*\n\nWhatsapp: *{{ `${$('Edit Fields').item.json.body.phone.replace(/[() -]/g, '')}` }}*\n\nE-mail: *{{ $('Edit Fields').item.json.body.email }}*\n\n🟢 Mensagem enviada para a cliente! 🟢",
+        "options_message": {
+          "delay": 2500,
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1376, 720],
+      "id": "9e73c329-b3c5-49d3-b3f8-852d7d737ad1",
+      "name": "Evolution API11",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.body.Customer.mobile }}",
+        "messageText": "=Oi, {{ \n(() => {\n  const date = new Date();\n  // converte o horário UTC para o horário de Brasília (UTC-3)\n  const brasiliaHour = (date.getUTCHours() + 21) % 24;\n\n  const saudacao =\n    brasiliaHour < 12 ? 'Bom dia' :\n    brasiliaHour < 18 ? 'Boa tarde' :\n    'Boa noite';\n  return `${saudacao}`; \n})() \n}} {{ $json.Nome }}, sou a VitórIA - assistente virtual do time AIE, tudo bem? 🧠✨\n\nVi que o pagamento do {{ $('Edit Fields').item.json.body.Product.product_name }} não foi aprovado 🧠\nGeralmente é algo rápido de resolver:\n\n- Verificar limite disponível\n- Conferir dados do cartão\n- Tentar outro método de pagamento\n\nPrecisa de ajuda? Me chama! ✨\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1216, 1200],
+      "id": "1af32a84-3393-445b-9b0f-be170766afea",
+      "name": "Evolution API12",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtenha o valor do campo\nconst productBasePrice = $('Edit Fields').first().json.body.Commissions.product_base_price;\n\n// Certifique-se de que o valor é numérico\nif (!isNaN(productBasePrice)) {\n    // Converte para número e formata com duas casas decimais\n    const formattedPrice = `R$ ${parseFloat(productBasePrice).toFixed(2).replace('.', ',')}`;\n    \n    // Retorna o valor formatado\n    return {\n        formattedPrice\n    };\n} else {\n    // Retorna erro caso o valor não seja numérico\n    throw new Error(\"O valor fornecido não é um número válido.\");\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [592, 1200],
+      "id": "1d1cd17c-f9d1-44eb-bd91-72dc484fa191",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Kiwify",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 687991431,
+          "mode": "list",
+          "cachedResultName": "Compra Recusada",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit#gid=687991431"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ $now.format('dd/MM/yyyy') }}",
+            "Nome": "={{ $('Edit Fields').item.json.body.Customer.first_name }}",
+            "Telefone": "={{ $('Edit Fields').item.json.body.Customer.mobile }}",
+            "E-mail": "={{ $('Edit Fields').item.json.body.Customer.email }}",
+            "Produto": "={{ $('Edit Fields').item.json.body.Product.product_name }}",
+            "Valor": "={{ `R$ ${(parseInt($('Edit Fields').item.json.body.Commissions.product_base_price) / 1).toFixed(2).replace('.', ',')}` }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Produto",
+              "displayName": "Produto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [752, 1200],
+      "id": "f4840989-74fb-4b3a-9af6-a3cf10a5d6a2",
+      "name": "Google Sheets3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1056, 1200],
+      "id": "8d28e1ae-2ea0-4ff8-9ac8-6b4f1de595a0",
+      "name": "Wait4",
+      "webhookId": "SEU_WEBHOOK_ID_4"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ ERRO\n\n*Compra Recusada* na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.   \nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\nWhatsapp: *{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n> Entre em contato com o cliente ⚠️.",
+        "options_message": {
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1392, 1280],
+      "id": "23d65726-b56f-4d13-8717-16d1d14bac12",
+      "name": "Evolution API13",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ Informativo:\n\nCompra Recusada na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.\n\nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\n\nWhatsapp: *{{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\n\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n🟢 Mensagem enviada para a cliente! 🟢",
+        "options_message": {
+          "delay": 2500,
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1392, 1120],
+      "id": "ee09e65d-3eeb-465e-8de1-2fedd8ab72cb",
+      "name": "Evolution API14",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.body.Customer.mobile }}",
+        "messageText": "={{ \n(() => {\n  const date = new Date();\n  // Converte o horário UTC para o horário de Brasília (UTC-3)\n  const brasiliaHour = (date.getUTCHours() + 21) % 24;\n\n  const saudacao =\n    brasiliaHour < 12 ? 'Bom dia' :\n    brasiliaHour < 18 ? 'Boa tarde' :\n    'Boa noite';\n\n  return `${saudacao}`;\n})()\n}} {{ $('Edit Fields').item.json.body.Customer.first_name }}, tudo bem? ✨\n\nVi que solicitou o reembolso do *{{ $('Edit Fields').item.json.body.Product.product_name }}* 🥺.\n\nEntendemos sua decisão, mas não queremos que você perca a chance de aprender como tomar o controle da sua vida através do desenvolvimento pessoal.\n\nPoderia nos deixar um feedback sobre o motivo do reembolso? Queremos sempre melhorar!\n\nSe precisar de algo ou mudar de ideia, estamos aqui para ajudar. \n\nAté breve! 🧠🏆✨\n",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1072, 1600],
+      "id": "53eac20f-d409-4780-a7f8-692e447448d1",
+      "name": "Evolution API15",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Kiwify",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1940723597,
+          "mode": "list",
+          "cachedResultName": "Reembolso",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit#gid=1940723597"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ $now.format('dd/MM/yyyy') }}",
+            "Nome": "={{ $('Edit Fields').item.json.body.Customer.first_name }}",
+            "E-mail": "={{ $('Edit Fields').item.json.body.Customer.email }}",
+            "Produto": "={{ $('Edit Fields').item.json.body.Product.product_name }}",
+            "Valor": "={{ `R$ ${(parseInt($('Edit Fields').item.json.body.Commissions.product_base_price) / 1).toFixed(2).replace('.', ',')}` }}",
+            "Telefone": "={{ $('Edit Fields').item.json.body.Customer.mobile }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Produto",
+              "displayName": "Produto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [752, 1600],
+      "id": "42f2b9c4-1ef0-4e99-b658-5dbbde3c848f",
+      "name": "Google Sheets4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 50
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [912, 1600],
+      "id": "17f81786-b2fe-415b-8260-68fda69c180c",
+      "name": "Wait5",
+      "webhookId": "SEU_WEBHOOK_ID_4"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ ERRO\n\n*Reembolso* na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.   \nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\nWhatsapp: *{{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n> Entre em contato com o cliente ⚠️.",
+        "options_message": {
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1296, 1680],
+      "id": "957f4012-9f55-4bad-a393-09409e63984a",
+      "name": "Evolution API16",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{ $('Edit Fields').item.json.produtor }}",
+        "messageText": "=ℹ️ Informativo:\n\nReembolso na Kiwify do produto: *{{ $('Edit Fields').item.json.body.Product.product_name }}*.\n\nComprador: *{{ $('Edit Fields').item.json.body.Customer.first_name }}*\n\nWhatsapp: *{{ $('Edit Fields').item.json.body.Customer.mobile.replace('+', '') }}*\n\nE-mail: *{{ $('Edit Fields').item.json.body.Customer.email }}*\n\n🟢 Mensagem enviada para a cliente! 🟢",
+        "options_message": {
+          "delay": 2500,
+          "linkPreview": false
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1296, 1520],
+      "id": "46cfe389-9020-4860-9cc8-a8122b8b669f",
+      "name": "Evolution API17",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtenha o valor do campo\nconst productBasePrice = $('Edit Fields').first().json.body.Commissions.product_base_price;\n\n// Certifique-se de que o valor é numérico\nif (!isNaN(productBasePrice)) {\n    // Converte para número e formata com duas casas decimais\n    const formattedPrice = `R$ ${parseFloat(productBasePrice).toFixed(2).replace('.', ',')}`;\n    \n    // Retorna o valor formatado\n    return {\n        formattedPrice\n    };\n} else {\n    // Retorna erro caso o valor não seja numérico\n    throw new Error(\"O valor fornecido não é um número válido.\");\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [592, 1600],
+      "id": "7896d4da-463a-47e7-9fde-fbd7d6fe59d6",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [592, 2000],
+      "id": "9daa3d6b-8d8a-453f-9376-114a2c46e1b0",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [944, 2000],
+      "id": "06bec1fe-35c1-4f97-b6c4-8e652db02ea0",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Nome }}\n{{ $json.Produto }}\n{{ $json.mensagem }}",
+        "options": {
+          "systemMessage": "=Hoje é: {{ $now.weekdayLong }}\nData de hoje: {{ $now.format('dd/MM/yyyy') }}\nHora de agora: {{ $now.format(\"HH:mm\") }}\nData e hora agora: {{ $now.setZone('America/Sao_Paulo').toISO() }}\n\n# Função\n\nVocê é um profissional de pós venda e deve randomizar a mensagem de entrada mantendo o nome e o produto para saber se o produto está sendo satisfatório.\nMe retorne apenas a mensagem para o cliente, sem adicionar nenhuma instrução"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1312, 2000],
+      "id": "8dca0041-2d10-4e84-bebc-c967196a0739",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Kiwify",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1294628320,
+          "mode": "list",
+          "cachedResultName": "Compra Aprovada",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_GOOGLE_SHEETS_ID/edit#gid=1294628320"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Data do Envio",
+              "lookupValue": "={{(() => {\n  const timestamp = new Date($json.timestamp);\n  const day = String(timestamp.getDate()).padStart(2, '0');\n  const month = String(timestamp.getMonth() + 1).padStart(2, '0'); // Os meses começam do 0\n  const year = timestamp.getFullYear();\n  return `${day}/${month}/${year}`;\n})()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [768, 2000],
+      "id": "ddbfbc4f-9d4b-42ce-9270-d8b2ecdd16be",
+      "name": "Google Sheets5",
+      "executeOnce": true,
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1ab2bbd-df43-4345-8ee7-ffe98a5b2163",
+              "name": "Nome",
+              "value": "={{ $json.Nome }}",
+              "type": "string"
+            },
+            {
+              "id": "d605acee-5ea1-4618-8e50-96878c54058e",
+              "name": "Telefone",
+              "value": "={{ $json.Telefone }}",
+              "type": "number"
+            },
+            {
+              "id": "6daf9f0a-02c5-4507-b877-942378d142fe",
+              "name": "Produto",
+              "value": "={{ $json.Produto }}",
+              "type": "string"
+            },
+            {
+              "id": "0a916019-72b4-4999-bfbd-d72d16dbae85",
+              "name": "mensagem",
+              "value": "Mensagem nao cliente",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1168, 2000],
+      "id": "65a14851-0432-41c5-bfce-ac54a10ca6da",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1792, 2000],
+      "id": "651cd255-7684-44ca-a0c5-5e0ccd4ca4eb",
+      "name": "Wait6",
+      "webhookId": "e918feca-9c08-4cd6-9cde-947240b8ebf2"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 400,
+        "width": 1048,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [544, -144],
+      "id": "b494bf5a-3cba-409f-91a8-af4e6b458fb2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 380,
+        "width": 940,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [544, 288],
+      "id": "ecb283fd-497e-4eee-bf8d-b320b88a6798",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 380,
+        "width": 1036,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [544, 688],
+      "id": "5894457e-a07d-445a-82c6-1c29205cc887",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 380,
+        "width": 1036,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [544, 1088],
+      "id": "4e22c5c1-8e63-4259-a814-ede8610369d6",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 380,
+        "width": 940,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [544, 1488],
+      "id": "add6a10d-3a7e-437f-b7c8-d1e85da7dfc7",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 492,
+        "width": 1400,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [544, 1888],
+      "id": "5e5182b6-3b81-4239-b7d8-97303ade34c4",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Pix Gerado",
+        "height": 80,
+        "width": 220,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [592, -128],
+      "id": "29710599-da2e-4620-87c0-236befc4271a",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "# Compra Aprovada",
+        "height": 80,
+        "width": 360,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [592, 304],
+      "id": "71f74388-ca1d-4136-8c5f-129af2ccd815",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "# Carrinho Abandonado",
+        "height": 80,
+        "width": 420,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [592, 704],
+      "id": "5b447277-7ed2-47d0-a280-dc10fcbabca8",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "# Compra Recusada",
+        "height": 80,
+        "width": 340,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [592, 1104],
+      "id": "b3ea698c-ccbe-4c9d-8203-fea5e96f2c74",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "# Reembolso",
+        "height": 80,
+        "width": 220,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [592, 1504],
+      "id": "bde56683-18d7-405d-9576-ce74e9ecba59",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "# Follow Up - 3 dias - Compra Aprovada",
+        "height": 80,
+        "width": 680,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [576, 1904],
+      "id": "7282bc1a-ed92-406d-b2e9-df62284e5442",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "SUA_INSTANCIA_EVOLUTION",
+        "remoteJid": "={{`${$('Edit Fields1').item.json.Telefone}@s.whatsapp.net`}}",
+        "messageText": "={{ $json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [1632, 2000],
+      "id": "5de296b1-39fe-4dc3-9e40-5c48ec336f9d",
+      "name": "Evolution API18",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SEU_EVOLUTION_API_CREDENTIAL_ID",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62cd5ebe-903e-4c3a-806f-afd6bab8df9d",
+              "name": "body.payment_method",
+              "value": "={{ $json.body.payment_method }}",
+              "type": "string"
+            },
+            {
+              "id": "fbd3f234-c115-4c46-bd58-27f0a9d59941",
+              "name": "body.pix_code",
+              "value": "={{ $json.body.pix_code }}",
+              "type": "string"
+            },
+            {
+              "id": "0b860063-8ec5-40d3-8973-0220c6987885",
+              "name": "body.pix_expiration",
+              "value": "={{ $json.body.pix_expiration }}",
+              "type": "string"
+            },
+            {
+              "id": "7db544f9-4837-4e5b-863a-801fe0a478bc",
+              "name": "body.webhook_event_type",
+              "value": "={{ $json.body.webhook_event_type }}",
+              "type": "string"
+            },
+            {
+              "id": "48da497f-2592-4d3d-a5c9-c8d76d9e4faa",
+              "name": "body.Customer.first_name",
+              "value": "={{ $json.body.Customer.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "056ce464-4890-42d1-9c73-53eceef6a091",
+              "name": "body.Customer.email",
+              "value": "={{ $json.body.Customer.email }}",
+              "type": "string"
+            },
+            {
+              "id": "643d2031-33ba-452e-a63b-f8c7b3456644",
+              "name": "body.Customer.mobile",
+              "value": "={{ $json.body.Customer.mobile }}",
+              "type": "string"
+            },
+            {
+              "id": "de8df55d-f891-49b7-a3d3-adbb2420b07d",
+              "name": "body.Customer.CPF",
+              "value": "={{ $json.body.Customer.CPF }}",
+              "type": "string"
+            },
+            {
+              "id": "7cb9bfdf-9f23-45a9-80bf-b4abe48087b4",
+              "name": "instancia",
+              "value": "SUA_INSTANCIA_EVOLUTION",
+              "type": "string"
+            },
+            {
+              "id": "521d9799-992a-45c8-b158-9d28ea554580",
+              "name": "produtor",
+              "value": "SEU_TELEFONE_PRODUTOR",
+              "type": "string"
+            },
+            {
+              "id": "b4842a3c-ca42-41a5-a305-1bd0ed82a17a",
+              "name": "body.Product.product_name",
+              "value": "={{ $json.body.Product.product_name }}",
+              "type": "string"
+            },
+            {
+              "id": "73a417ab-4d01-44e5-a3e3-8743d54a81c3",
+              "name": "body.Commissions.product_base_price",
+              "value": "=1077",
+              "type": "number"
+            },
+            {
+              "id": "009a53a1-587e-4b3d-aa5f-e5bee6da32bb",
+              "name": "body.name",
+              "value": "={{ $json.body.name.trim().split(/\\s+/)[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "9f7f40ee-0dcd-4a0e-9c2f-58f72c5b076c",
+              "name": "body.product_name",
+              "value": "={{ $json.body.product_name }}",
+              "type": "string"
+            },
+            {
+              "id": "4cd7da52-4fc1-4968-86bf-1263cee10892",
+              "name": "body.status",
+              "value": "={{ $json.body.status }}",
+              "type": "string"
+            },
+            {
+              "id": "45d9fd95-576f-464e-b302-ce285dcef5c3",
+              "name": "body.phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "2c219b49-172e-4a88-8524-d7acdf8f31a2",
+              "name": "body.email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "6df33b9c-5b4b-4e40-978b-53f9701bbf4e",
+              "name": "body.status",
+              "value": "={{ $json.body.status }}",
+              "type": "string"
+            },
+            {
+              "id": "4e13c1ba-02a7-4018-a167-d9947358fdef",
+              "name": "body.Commissions.kiwify_fee",
+              "value": "={{ ((1077 * 0.0899) + 2.49).toFixed(2) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-784, 816],
+      "id": "b2d1f2b3-9da7-402a-a100-d6512b895ff0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "## MONITORAMENTO API LINK RAMON KIWIFY\n",
+        "height": 320,
+        "width": 1136,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-1008, 704],
+      "typeVersion": 1,
+      "id": "083c274f-3b8c-4a3e-bed7-0a86fbc8b042",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1040, 800],
+      "id": "0947991c-b679-4e49-874d-9abc54fdf2b3",
+      "name": "Wait3",
+      "webhookId": "SEU_WEBHOOK_ID_4"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [1264, 2208],
+      "id": "22a350d1-3af9-4df4-a7c5-ee5df9d6b458",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "36MZx5Aa2xaAzPdp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "6yFBLFpx4fBDXaFP",
+          "mode": "list",
+          "cachedResultName": "dadosKiwify",
+          "cachedResultUrl": "/projects/p9OwViEZSp4ImAI8/datatables/6yFBLFpx4fBDXaFP"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.Nome }}",
+            "phone": "={{ $json.Telefone }}",
+            "email": "={{ $json['E-mail'] }}",
+            "evento": "={{ $('Edit Fields').item.json.body.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "optimizeBulk": false
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [896, 800],
+      "id": "41848a17-f89e-4a79-b552-2e80c39a8c01",
+      "name": "dadosKiwify"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6yFBLFpx4fBDXaFP",
+          "mode": "list",
+          "cachedResultName": "dadosKiwify",
+          "cachedResultUrl": "/projects/p9OwViEZSp4ImAI8/datatables/6yFBLFpx4fBDXaFP"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $json.body.phone }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [-592, 816],
+      "id": "842bf520-c07c-4f8b-a2a1-584acc8333e2",
+      "name": "le dados da tabela",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9f6a084b-4d4d-495c-967c-975963d4d1a5",
+              "leftValue": "={{ $json.evento }}",
+              "rightValue": "abandoned",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "89b04538-b03d-4205-a357-6000de3db1d0",
+              "leftValue": "={{ $json.evento }}",
+              "rightValue": "order_refunded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [-416, 816],
+      "id": "675db223-c2f9-4739-82b2-edd2845fc9e9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "6yFBLFpx4fBDXaFP",
+          "mode": "list",
+          "cachedResultName": "dadosKiwify",
+          "cachedResultUrl": "/projects/p9OwViEZSp4ImAI8/datatables/6yFBLFpx4fBDXaFP"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.Nome }}",
+            "phone": "={{ $json.Telefone }}",
+            "email": "={{ $json['E-mail'] }}",
+            "evento": "={{ $('Edit Fields').item.json.body.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "optimizeBulk": false
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [912, 1200],
+      "id": "18121c3e-299f-4491-85b4-1c39a7ed4a4b",
+      "name": "dados"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API": {
+      "main": [
+        [
+          {
+            "node": "Evolution API7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API5": {
+      "main": [
+        [
+          {
+            "node": "Evolution API8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Evolution API5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API9": {
+      "main": [
+        [
+          {
+            "node": "Evolution API11",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets2": {
+      "main": [
+        [
+          {
+            "node": "dadosKiwify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API12": {
+      "main": [
+        [
+          {
+            "node": "Evolution API14",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets3": {
+      "main": [
+        [
+          {
+            "node": "dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Evolution API12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API15": {
+      "main": [
+        [
+          {
+            "node": "Evolution API17",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evolution API16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets4": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "Evolution API15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Evolution API18",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API18": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "le dados da tabela",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Evolution API9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dadosKiwify": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "le dados da tabela": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dados": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "headers": {
+          "host": "suporteaielarikaffer-n8n.q781cx.easypanel.host",
+          "user-agent": "axios/1.8.4",
+          "content-length": "1668",
+          "accept": "application/json, text/plain, */*",
+          "accept-encoding": "gzip, compress, deflate, br",
+          "content-type": "application/json",
+          "traceparent": "00-1579fb0c2cbe6365eade4f4bf052f77e-e942e29469ae279a-01",
+          "x-forwarded-for": "34.95.203.125",
+          "x-forwarded-host": "suporteaielarikaffer-n8n.q781cx.easypanel.host",
+          "x-forwarded-port": "443",
+          "x-forwarded-proto": "https",
+          "x-forwarded-server": "7b0470ed5552",
+          "x-real-ip": "34.95.203.125"
+        },
+        "params": {},
+        "query": {
+          "signature": "68d3726b17501516e4ee0987422d8455cb6052f7"
+        },
+        "body": {
+          "order_id": "7b8996c7-75f2-4f8a-b1e3-e80bad856c90",
+          "order_ref": "CZG0Xsn",
+          "order_status": "paid",
+          "product_type": "membership",
+          "payment_method": "pix",
+          "store_id": "IAiS5vPyUhGp44D",
+          "payment_merchant_id": "7b8996c775f24f8ab1e3e80bad856c90",
+          "installments": 1,
+          "card_type": null,
+          "card_last4digits": null,
+          "card_rejection_reason": null,
+          "boleto_barcode": null,
+          "boleto_expiry_date": null,
+          "pix_code": null,
+          "pix_expiration": null,
+          "sale_type": "affiliate",
+          "created_at": "2026-02-06 21:56",
+          "updated_at": "2026-02-06 21:56",
+          "approved_date": "2026-02-06 21:57",
+          "refunded_at": null,
+          "webhook_event_type": "order_approved",
+          "Product": {
+            "product_id": "1d171700-43b8-11ee-a92b-e968a8e6be8b",
+            "product_name": "empoderaMENTE"
+          },
+          "Customer": {
+            "full_name": "Tainá Lima",
+            "first_name": "Tainá",
+            "email": "hicriola@gmail.com",
+            "mobile": "+5531974008382",
+            "CPF": "07027496640",
+            "cnpj": null,
+            "ip": "2804:14c:5ba4:5821::fa49",
+            "instagram": null,
+            "country": "br"
+          },
+          "Commissions": {
+            "charge_amount": 107700,
+            "product_base_price": 107700,
+            "product_base_price_currency": "BRL",
+            "commissioned_stores": [
+              {
+                "id": "dbdbe4e2-d96e-4dd0-aee4-995b6e47b9aa",
+                "type": "affiliate",
+                "affiliate_id": "r1ZEofgv",
+                "custom_name": "Ramon Godinho",
+                "email": "ramondev1337@gmail.com",
+                "value": "9777"
+              }
+            ],
+            "currency": "BRL",
+            "my_commission": 9777,
+            "funds_status": "waiting",
+            "estimated_deposit_date": "2026-02-13T03:00:00.000Z",
+            "deposit_date": null
+          },
+          "TrackingParameters": {
+            "src": null,
+            "sck": null,
+            "utm_source": null,
+            "utm_medium": null,
+            "utm_campaign": null,
+            "utm_content": null,
+            "utm_term": null,
+            "s1": null,
+            "s2": null,
+            "s3": null
+          },
+          "checkout_link": "Ea2CVxm",
+          "access_url": "https://dashboard.kiwify.com/student/password/l0PcokgwYiIBcMH1ue9s9to3KUTFVJFmprkeT?redirect=/course/2d9b73c3-e697-4f44-98ea-b6f12f29af6f"
+        },
+        "webhookUrl": "https://suporteaielarikaffer-n8n.q781cx.easypanel.host/webhook/kiwify",
+        "executionMode": "production"
+      }
+    ],
+    "Schedule Trigger": [
+      {
+        "timestamp": "2025-10-23T10:00:58.020-03:00",
+        "Readable date": "October 23rd 2025, 10:00:58 am",
+        "Readable time": "10:00:58 am",
+        "Day of week": "Thursday",
+        "Year": "2025",
+        "Month": "October",
+        "Day of month": "23",
+        "Hour": "10",
+        "Minute": "00",
+        "Second": "58",
+        "Timezone": "America/Sao_Paulo (UTC-03:00)"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "SEU_INSTANCE_ID"
+  }
+}

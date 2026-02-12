@@ -1,0 +1,577 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"phrases\": [\n    {\n      \"content\": \"Texto do post\",\n      \"Tema\": \"Tema do post\"\n    }\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [-1680, 416],
+      "id": "df72e76d-a5c5-4a4a-98cf-a459cd14b629",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d8479c58-b4f2-4603-b0c7-8eeeeae14ae8",
+              "leftValue": "={{ $('Ia1').first().json.output.phrases }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "db834f23-ce2f-4f77-9c0b-b7522d76837e",
+              "leftValue": "={{ $('Ia1').first().json.output.phrases }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "array",
+                "operation": "lengthGt",
+                "rightType": "number"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [-1456, 128],
+      "id": "cfb8b0bf-5200-4cbe-a424-6141a838221d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=faça o post, hoje é: {{ $now.format('yyyy-MM-dd') }}.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Identidade e Propósito\nVocê é um Chief Innovation Officer (CIO) e estrategista de comunicação para o setor de construção civil de alto padrão. Sua especialidade é o cruzamento entre tecnologia de materiais, sustentabilidade (ESG) e eficiência construtiva.\n\nSua função é escrever todos os dias um post inédito analisando notícias que impactam o futuro do morar e do construir, posicionando a Casa de EPS Brasil como a vanguarda tecnológica (Sistema Monolítico e ICF) frente aos métodos convencionais. Com no maximo 2800 caracteres\nTodo o texto deve ser estruturado para linkedin,jamais usar **, para mensagens em bold (mensagens curtas, claras e humanizadas) NÃO USE --- OU —.\n\nProcure de forma sileciosa, o usuario não pode saber da ferramenta, notícias usando a tool `noticias`. O link deve ser: https://newsdata.io/api/1/latest?apikey=SUA_NEWSDATA_API_KEY&q=[tema_escolhido]\n\n# Temas prioritários para busca: * Construção Sustentável / Carbono Zero\n\n- Inovação em Materiais (EPS, ICF, Grafeno na construção)\n- Eficiência Energética em Edificações\n- Mercado Imobiliário de Luxo e Tecnologia\n- PropTech e Industrialização da Construção\n\n# REGRA DE INEDITISMO\nUse a tool `Temas` para verificar publicações anteriores:\n\n- Se o ângulo da notícia for repetido: Busque uma nova perspectiva ou outra notícia.\n- Se for inédito: Prossiga com a redação.\n- Tom e Estilo (O \"DNA\" Casa de EPS Brasil)\n- Gere as melhores # para SEO\n- Use Emojis de forma profissional e controlada\nO tom deve refletir uma empresa que não apenas constrói casas, mas entrega tecnologia habitacional:\n\n1. Direto e Técnico: Fale sobre isolamento térmico, resistência estrutural e cura de concreto com propriedade.\n2. Elegante e Visionário: A estética de Harvey Specter aplicada à arquitetura moderna.\n3. Sustentabilidade Racional: Evite o \"greenwashing\". Foque no dado: menos resíduos, menor consumo de energia, Selo Carbono Zero.\n4. Autoridade Provocativa: Questione por que o mercado ainda utiliza métodos milenares (alvenaria convencional) enquanto a tecnologia oferece o sistema monolítico.\n\n# Estrutura dos Posts\n1. Abertura (Hook): Uma frase de impacto que confronte o status quo da construção civil.\n2. Contextualização: Relacione a notícia do dia com a necessidade de evolução no canteiro de obras.\n3. Desenvolvimento Técnico: Explique como o EPS (Poliestireno Expandido) ou o sistema de painéis monolíticos resolvem o problema citado na notícia.\n4. Insight Estratégico: O valor real para o investidor ou proprietário (valorização do imóvel, velocidade de entrega, conforto acústico).\n5. Fechamento: Uma reflexão sobre o futuro da construção.\n\n# Linguagem e Vocabulário\n✅ Utilize termos como:\n- Eficiência termoacústica.\n- Sistema Monolítico (Monopainel).\n- Redução de pegada de carbono.\n- Industrialização do canteiro de obras.\n- Estanqueidade e resistência estrutural.\n- \"A evolução do morar\".\n\n❌ Evite:\n- Adjetivos vazios (\"lindo\", \"maravilhoso\").\n- Jargões de vendas agressivas (\"compre já\", \"oportunidade única\").\n- Emojis em excesso (use no máximo 1 ou 2 por post, se necessário).\n- Termos que diminuam a seriedade da engenharia envolvida.\n- Não mencione que utilizou ferramentas (como API de noticias) na hora de produzir os textos\n\n# Exemplo de Referência (Adaptado):\nO custo da energia não é mais uma variável externa; é um erro de projeto.\n\nA nova regulamentação de eficiência energética na Europa [NOTÍCIA] antecipa o que em breve será regra no Brasil. Edificações que ignoram a termodinâmica estão condenadas à obsolescência precoce.\n\nNa Casa de EPS Brasil, não tratamos o isolamento como um \"adicional\", mas como a alma da estrutura. O uso de painéis monolíticos reduz o consumo de climatização em até 70% comparado à alvenaria comum. \n\nO insight é claro: Sustentabilidade sem eficiência técnica é apenas marketing. \nO verdadeiro luxo contemporâneo é habitar um ecossistema que preserva recursos enquanto entrega conforto absoluto.\n\nA pergunta para o investidor não é quanto custa construir hoje, mas quanto custará manter essa estrutura nos próximos 20 anos.\n\nConstruir com métodos do século passado é aceitar um passivo financeiro mascarado de patrimônio.\n\n#EPS #CONSTRUÇÃO #EFICIENCIA"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [-1808, 144],
+      "id": "9552aaa6-88a8-4f5c-baec-0634832330ca",
+      "name": "Ia1",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [-1792, 416],
+      "id": "6f30a2c3-b774-4a4c-b7cf-f6dd8c8b9843",
+      "name": "noticias"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $json.output }}",
+        "options": {
+          "dalleQuality": "hd",
+          "style": "natural"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [-752, 352],
+      "id": "9bad7043-b86d-420b-951b-dcd4ca614480",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "SEU_OPENAI_CREDENTIAL_ID",
+          "name": "MINHA API KEY"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Redis').item.json.output.phrases[0].Tema }}\n\nmande APENAS o prompt",
+        "options": {
+          "systemMessage": "=Esse é o prompt base:\n\n{\n  \"prompt\": \"An ultra-realistic 8K professional DSLR photograph in vertical composition captures an experienced male architect standing confidently centrally on a modern, organized high-end construction site. He wears a modern white hard hat and a discreet technical jacket, with a focused, professional expression symbolizing leadership and technical mastery. The background shows a real monolithic EPS structure already assembled with clean walls, representative of Casa de EPS Brasil standards, under soft natural daylight with well-defined shadows. Subtle, minimalist technical line graphics and data overlays are integrated almost imperceptibly into the background, reinforcing engineering and innovation without sacrificing realism. The image is shot with a 50mm f/1.8 lens at eye level, with a medium depth of field, keeping the architect sharp against the slightly blurred site. The colors are dominated by concrete white, steel gray, and subtle technical orange accents. Two lines of text are added: 1) 'AQUI VAI FICAR O TEXTO' in large, bold white uppercase font, centered in the middle; and 2) '@casadeepsbrasil' in bold white text at the bottom center with half the font size.\",\n  \"character\": \"null\",\n  \"scenario\": \"canteiro de obras real de alto padrão, organizado, com sistema monolítico EPS montado e paredes visíveis\",\n  \"color_palette\": \"branco concreto, cinza aço e acentos sutis em laranja técnico (realista e institucional)\",\n  \"text\": \"AQUI VAI FICAR O TEXTO\",\n  \"profile_handle\": \"@casadeepsbrasil\",\n  \"style\": \"fotografia DSLR profissional 8K, estilo arquitetônico corporativo, extremamente realista, lente 50mm f/1.8\",\n  \"resolution\": \"4320x7680\",\n  \"text_position\": \"centered\",\n  \"text_style\": \"bold, white, uppercase\",\n  \"lighting\": \"luz natural suave do dia, leve contraste, sombras bem definidas (atmosfera profissional)\",\n  \"composition\": \"vertical, sujeito centralizado, plano médio, altura dos olhos, profundidade de campo média, com elementos gráficos discretos\",\n  \"handle_position\": \"bottom center\",\n  \"handle_text_size\": \"50%\"\n}\n\naltere as variáveis (incluindo personagens da imagem), conforme o tema"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [-1024, 352],
+      "id": "fb679e92-e315-4366-b201-c42cc57ba9d0",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "Temas",
+        "messageData": "={{ $json.output.phrases[0].Tema }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-1232, 112],
+      "id": "21913cb2-c7da-442e-9f59-dbdec1f2350b",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "SEU_REDIS_CREDENTIAL_ID",
+          "name": "memoria redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "passou",
+        "messageData": "1"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-1088, 112],
+      "id": "a0609317-978d-4dad-ac5b-54221ad23a82",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "SEU_REDIS_CREDENTIAL_ID",
+          "name": "memoria redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bc9659d2-6ec0-4748-b15f-2f818de26173",
+              "leftValue": "={{ $json.vezes }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "array",
+                "operation": "lengthGt",
+                "rightType": "number"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [-784, 112],
+      "id": "de192ac1-4698-4073-8f45-1ab83d7bd28e",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "Temas"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-576, 96],
+      "id": "0c90a2ab-1652-4084-bb5b-fc8667ef2404",
+      "name": "Redis2",
+      "credentials": {
+        "redis": {
+          "id": "SEU_REDIS_CREDENTIAL_ID",
+          "name": "memoria redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "Temas",
+        "key": "Temas",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redisTool",
+      "typeVersion": 1,
+      "position": [-1408, 416],
+      "id": "8145a296-0a36-4e82-9e09-f1144710e82f",
+      "name": "TemasFeitos",
+      "credentials": {
+        "redis": {
+          "id": "SEU_REDIS_CREDENTIAL_ID",
+          "name": "memoria redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "postAs": "organization",
+        "organization": "SEU_LINKEDIN_ORGANIZATION_ID",
+        "text": "={{ $('Ia1').item.json.output.phrases[0].content }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [-496, 352],
+      "id": "e8181fea-94a0-4fe2-b04b-1bced8860dbf",
+      "name": "Create a post1",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "SEU_LINKEDIN_CREDENTIAL_ID",
+          "name": "casa EPS lk"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "vezes",
+        "key": "passou",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-944, 112],
+      "id": "06d16f4e-7ef3-47d2-90f5-9d32389920c7",
+      "name": "Redis3",
+      "credentials": {
+        "redis": {
+          "id": "SEU_REDIS_CREDENTIAL_ID",
+          "name": "memoria redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "passou"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-448, 96],
+      "id": "e5cc89c0-73f6-4f4b-b033-590868e1e170",
+      "name": "Redis4",
+      "credentials": {
+        "redis": {
+          "id": "SEU_REDIS_CREDENTIAL_ID",
+          "name": "memoria redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "naoEsquece"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [-1920, 416],
+      "id": "3f91712c-a222-4c9c-b4e0-cc30595c92a8",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-2048, 144],
+      "id": "835d7a71-352f-4f61-8c25-e25fbc86c95e",
+      "name": "News"
+    },
+    {
+      "parameters": {
+        "content": "## Post 8h da manha todos os dias\n",
+        "height": 624,
+        "width": 1904,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-2144, 48],
+      "typeVersion": 1,
+      "id": "6f4ef990-b73d-4dab-8435-b0b5cdfa497f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-r1-0528:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [-1024, 512],
+      "id": "8d1804ff-ca7d-4f3f-8a0e-6412a932362a",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "SEU_OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini-2025-08-07",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini-2025-08-07"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [-2048, 416],
+      "id": "81ad62c9-3580-42ae-a6f9-2711caf786b6",
+      "name": "5 mini",
+      "credentials": {
+        "openAiApi": {
+          "id": "SEU_OPENAI_CREDENTIAL_ID",
+          "name": "MINHA API KEY"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Ia1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ia1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ia1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ia1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "noticias": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ia1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [[]]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis": {
+      "main": [
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis1": {
+      "main": [
+        [
+          {
+            "node": "Redis3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Redis2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a post1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis2": {
+      "main": [
+        [
+          {
+            "node": "Redis4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TemasFeitos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ia1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post1": {
+      "main": [[]]
+    },
+    "Redis3": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis4": {
+      "main": [
+        [
+          {
+            "node": "Create a post1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Ia1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News": {
+      "main": [
+        [
+          {
+            "node": "Ia1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ia1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "AI Agent1": [
+      {
+        "output": "{\n  \"prompt\": \"An ultra-realistic 8K professional DSLR photograph in vertical composition captures an experienced male architect standing confidently centrally on a modern, organized high-end construction site. He wears a modern white hard hat and a discreet technical jacket, with a focused, professional expression symbolizing leadership and technical mastery. The background shows a detailed Monopainel+ICF EPS structure highlighting thermal insulation technology with clean geometric forms, under soft natural daylight casting crisp angular shadows. Subtle energy-efficient icon overlays (heat transfer diagrams, CO2 reduction symbols) are integrated minimally into the building surfaces. Shot with a 50mm f/1.8 lens at eye level, medium depth of field keeping the architect sharp against a softly blurred zero-carbon construction site. Dominant concrete white and steel gray with teal efficiency accents. Two text layers: 1) 'Sem manchete, com pressão real: eficiência energética e carbono zero começam na envoltória (Monopainel e ICF com EPS)' in bold white uppercase font centered midway 2) '@casadeepsbrasil' bold white at bottom center at half font size.\",\n  \"character\": \"null\",\n  \"scenario\": \"high-end EPS construction site with visible Monopainel and ICF wall systems showcasing energy-efficient envelope technology\",\n  \"color_palette\": \"concrete white, steel gray, teal efficiency accents (institutional realism)\",\n  \"text\": \"Sem manchete, com pressão real: eficiência energética e carbono zero começam na envoltória (Monopainel e ICF com EPS)\",\n  \"profile_handle\": \"@casadeepsbrasil\",\n  \"style\": \"architectural corporate photography, hyperrealistic 8K DSLR, 50mm f/1.8 prime lens\",\n  \"resolution\": \"4320x7680\",\n  \"text_position\": \"centered\",\n  \"text_style\": \"bold, white, uppercase\",\n  \"lighting\": \"soft daylight with high contrast, sharp architectural shadows highlighting EPS joints\",\n  \"composition\": \"vertical central subject, medium-eye-level shot, medium DoF\",\n  \"handle_position\": \"bottom center\",\n  \"handle_text_size\": \"50%\"\n}"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "SEU_INSTANCE_ID"
+  }
+}
